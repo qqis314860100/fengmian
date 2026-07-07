@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NOVA Synapse 智能培训中枢</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7f9fd;
+        --surface: rgba(255, 255, 255, 0.76);
+        --solid: #ffffff;
+        --ink: #111827;
+        --text: #2f3b52;
+        --muted: #718096;
+        --line: #dfe7f2;
+        --blue: #2563eb;
+        --cyan: #06b6d4;
+        --green: #10b981;
+        --lime: #84cc16;
+        --amber: #f59e0b;
+        --rose: #f43f5e;
+        --violet: #7c3aed;
+        --shadow: 0 24px 70px rgba(56, 82, 128, 0.16);
+        --thin-shadow: 0 14px 34px rgba(56, 82, 128, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-width: 1280px;
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background:
+          linear-gradient(90deg, rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+          radial-gradient(circle at 16% 16%, rgba(132, 204, 22, 0.16), transparent 32%),
+          radial-gradient(circle at 88% 22%, rgba(124, 58, 237, 0.12), transparent 28%),
+          linear-gradient(135deg, #fbfdff 0%, #eef5ff 48%, #f8fbf4 100%);
+        background-size: 42px 42px, 42px 42px, auto, auto, auto;
+        font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+        overflow: hidden;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      .login-gate,
+      .synapse-hub {
+        min-height: 100vh;
+      }
+
+      .login-gate {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(650px, 1fr) 420px;
+        gap: 36px;
+        padding: 38px;
+      }
+
+      .gate-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.7;
+        pointer-events: none;
+      }
+
+      .gate-story,
+      .access-console {
+        position: relative;
+        z-index: 1;
+      }
+
+      .gate-story {
+        display: grid;
+        align-content: space-between;
+        padding: 34px;
+        border: 1px solid rgba(223, 231, 242, 0.86);
+        border-radius: 30px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(241, 247, 255, 0.48));
+        backdrop-filter: blur(22px);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .gate-story::before {
+        content: "";
+        position: absolute;
+        inset: 26px;
+        border: 1px solid rgba(37, 99, 235, 0.12);
+        border-radius: 24px;
+        pointer-events: none;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 42%),
+          conic-gradient(from 120deg, var(--blue), var(--cyan), var(--green), var(--violet), var(--blue));
+        box-shadow: 0 16px 34px rgba(37, 99, 235, 0.24);
+      }
+
+      .brand strong {
+        display: block;
+        color: var(--ink);
+        font-size: 18px;
+      }
+
+      .brand span,
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .gate-copy {
+        width: 760px;
+        max-width: 100%;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        padding: 0 11px;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 999px;
+        color: var(--blue);
+        background: rgba(255, 255, 255, 0.68);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .gate-copy h1 {
+        margin: 24px 0 18px;
+        color: var(--ink);
+        font-size: 64px;
+        line-height: 1.03;
+        letter-spacing: 0;
+      }
+
+      .gate-copy p {
+        width: 620px;
+        max-width: 100%;
+        margin: 0;
+        color: #526178;
+        font-size: 18px;
+        line-height: 1.85;
+      }
+
+      .pulse-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .pulse-unit {
+        min-height: 112px;
+        padding: 16px;
+        border: 1px solid rgba(223, 231, 242, 0.88);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(16px);
+      }
+
+      .pulse-unit span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .pulse-unit strong {
+        display: block;
+        margin-top: 16px;
+        color: var(--ink);
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .access-console {
+        align-self: center;
+        padding: 28px;
+        border: 1px solid rgba(223, 231, 242, 0.9);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(22px);
+        box-shadow: var(--shadow);
+      }
+
+      .access-console h2 {
+        margin: 26px 0 6px;
+        color: var(--ink);
+        font-size: 30px;
+      }
+
+      .access-console p {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+
+      .field label {
+        color: #526178;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .input-shell {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.74);
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .input-shell:focus-within {
+        border-color: rgba(37, 99, 235, 0.7);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      }
+
+      input,
+      select {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+      }
+
+      .primary,
+      .secondary,
+      .ghost,
+      .icon-button,
+      .command-chip,
+      .mode {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 14px;
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, color 160ms ease;
+      }
+
+      .primary {
+        padding: 0 18px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--blue), var(--cyan));
+        box-shadow: 0 16px 34px rgba(37, 99, 235, 0.23);
+      }
+
+      .primary:hover,
+      .secondary:hover,
+      .ghost:hover,
+      .icon-button:hover,
+      .command-chip:hover,
+      .mode:hover {
+        transform: translateY(-1px);
+      }
+
+      .primary.full {
+        width: 100%;
+        height: 50px;
+        margin-top: 8px;
+      }
+
+      .secondary {
+        padding: 0 14px;
+        color: var(--text);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .ghost {
+        padding: 0 12px;
+        color: var(--blue);
+        background: transparent;
+      }
+
+      .login-note {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 4px 0 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .login-note label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .login-note input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--blue);
+      }
+
+      .synapse-hub {
+        display: none;
+        grid-template-rows: 76px minmax(0, 1fr);
+      }
+
+      .synapse-hub.active {
+        display: grid;
+      }
+
+      .top-command {
+        display: grid;
+        grid-template-columns: 260px minmax(360px, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        padding: 0 24px;
+        border-bottom: 1px solid rgba(223, 231, 242, 0.9);
+        background: rgba(248, 251, 255, 0.78);
+        backdrop-filter: blur(22px);
+      }
+
+      .command-input {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.74);
+        box-shadow: var(--thin-shadow);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .icon-button {
+        width: 42px;
+        color: #526178;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.74);
+      }
+
+      .avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--violet), var(--blue));
+      }
+
+      .workspace {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 338px minmax(600px, 1fr) 376px;
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .left-rail,
+      .right-rail,
+      .stage {
+        min-height: 0;
+        border: 1px solid rgba(223, 231, 242, 0.9);
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.68);
+        backdrop-filter: blur(20px);
+        box-shadow: var(--thin-shadow);
+        overflow: hidden;
+      }
+
+      .left-rail,
+      .right-rail {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .rail-head,
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px;
+      }
+
+      .rail-head h2,
+      .panel-head h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 17px;
+      }
+
+      .mission-stack {
+        display: grid;
+        gap: 10px;
+        padding: 0 14px 14px;
+        overflow: auto;
+      }
+
+      .mission {
+        position: relative;
+        padding: 14px;
+        border: 1px solid rgba(223, 231, 242, 0.86);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .mission::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        bottom: 14px;
+        left: 0;
+        width: 3px;
+        border-radius: 99px;
+        background: var(--blue);
+      }
+
+      .mission.risk::before {
+        background: var(--rose);
+      }
+
+      .mission.warn::before {
+        background: var(--amber);
+      }
+
+      .mission.ok::before {
+        background: var(--green);
+      }
+
+      .mission h3 {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .mission p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .mission-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        color: #4f5f77;
+        background: rgba(237, 243, 251, 0.9);
+        font-size: 12px;
+      }
+
+      .tag.risk {
+        color: #be123c;
+        background: rgba(244, 63, 94, 0.11);
+      }
+
+      .tag.warn {
+        color: #a16207;
+        background: rgba(245, 158, 11, 0.14);
+      }
+
+      .tag.ok {
+        color: #047857;
+        background: rgba(16, 185, 129, 0.12);
+      }
+
+      .pulse-panel {
+        margin: 0 14px 14px;
+        padding: 16px;
+        border: 1px solid rgba(223, 231, 242, 0.86);
+        border-radius: 20px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(239, 247, 255, 0.64));
+      }
+
+      .health-ring {
+        width: 148px;
+        height: 148px;
+        margin: 10px auto 14px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at center, #fff 0 54%, transparent 55%),
+          conic-gradient(var(--green) 0 68%, var(--amber) 68% 82%, var(--rose) 82% 100%);
+      }
+
+      .health-ring strong {
+        color: var(--ink);
+        font-size: 34px;
+      }
+
+      .stage {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) 130px;
+      }
+
+      .stage-head {
+        display: grid;
+        grid-template-columns: minmax(360px, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        padding: 20px 22px 14px;
+      }
+
+      .stage-head h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 28px;
+        line-height: 1.12;
+        letter-spacing: 0;
+      }
+
+      .stage-head p {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+
+      .mode-switch {
+        display: flex;
+        gap: 8px;
+      }
+
+      .mode {
+        padding: 0 12px;
+        color: #56677f;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .mode.active {
+        color: #fff;
+        border-color: transparent;
+        background: var(--ink);
+      }
+
+      .map-shell {
+        position: relative;
+        margin: 0 18px;
+        border: 1px solid rgba(223, 231, 242, 0.92);
+        border-radius: 26px;
+        background:
+          linear-gradient(90deg, rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+          rgba(255, 255, 255, 0.52);
+        background-size: 38px 38px;
+        overflow: hidden;
+      }
+
+      #synapseCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.82;
+      }
+
+      .route-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .route-lines path {
+        fill: none;
+        stroke: rgba(37, 99, 235, 0.24);
+        stroke-width: 1.4;
+        stroke-dasharray: 7 8;
+      }
+
+      .department {
+        position: absolute;
+        width: 154px;
+        min-height: 84px;
+        padding: 12px;
+        border: 1px solid rgba(223, 231, 242, 0.9);
+        border-radius: 18px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 18px 38px rgba(56, 82, 128, 0.12);
+        backdrop-filter: blur(14px);
+      }
+
+      .department.active {
+        border-color: rgba(37, 99, 235, 0.55);
+        box-shadow: 0 20px 44px rgba(37, 99, 235, 0.2);
+      }
+
+      .department strong {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .department span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .department i {
+        display: block;
+        height: 6px;
+        margin-top: 10px;
+        border-radius: 999px;
+        background: #e7edf6;
+        overflow: hidden;
+      }
+
+      .department i::after {
+        content: "";
+        display: block;
+        width: var(--score);
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--cyan));
+      }
+
+      .department.risk i::after {
+        background: linear-gradient(90deg, var(--rose), var(--amber));
+      }
+
+      .dept-1 {
+        left: 9%;
+        top: 16%;
+      }
+
+      .dept-2 {
+        left: 37%;
+        top: 9%;
+      }
+
+      .dept-3 {
+        right: 11%;
+        top: 22%;
+      }
+
+      .dept-4 {
+        left: 19%;
+        bottom: 16%;
+      }
+
+      .dept-5 {
+        left: 50%;
+        bottom: 11%;
+      }
+
+      .dept-6 {
+        right: 7%;
+        bottom: 25%;
+      }
+
+      .center-core {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 210px;
+        height: 210px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at center, rgba(255, 255, 255, 0.94) 0 52%, rgba(255, 255, 255, 0.45) 53% 100%),
+          conic-gradient(var(--blue), var(--cyan), var(--green), var(--lime), var(--blue));
+        box-shadow: 0 24px 60px rgba(37, 99, 235, 0.2);
+      }
+
+      .center-core strong {
+        display: block;
+        font-size: 42px;
+        line-height: 1;
+      }
+
+      .center-core span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .insight-dock {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 14px 18px 18px;
+      }
+
+      .insight {
+        padding: 14px;
+        border: 1px solid rgba(223, 231, 242, 0.9);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .insight span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .insight strong {
+        display: block;
+        margin-top: 10px;
+        color: var(--ink);
+        font-size: 24px;
+      }
+
+      .assistant {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .conversation {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 0 14px 14px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .message {
+        padding: 14px;
+        border: 1px solid rgba(223, 231, 242, 0.86);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .message.ai {
+        border-color: rgba(37, 99, 235, 0.18);
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(239, 247, 255, 0.68));
+      }
+
+      .message strong {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--ink);
+      }
+
+      .message p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 0 14px 14px;
+      }
+
+      .command-chip {
+        justify-content: flex-start;
+        padding: 0 11px;
+        color: #526178;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+        font-size: 13px;
+      }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 14px;
+        border-top: 1px solid rgba(223, 231, 242, 0.9);
+      }
+
+      .composer .input-shell {
+        flex: 1;
+        margin: 0;
+      }
+
+      .drawer {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        z-index: 30;
+        width: 760px;
+        transform: translateX(-50%) translateY(140%);
+        padding: 18px;
+        border: 1px solid rgba(223, 231, 242, 0.9);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        transition: transform 220ms ease;
+      }
+
+      .drawer.active {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 12px;
+      }
+
+      .drawer-head h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 19px;
+      }
+
+      .drawer-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .drawer-cell {
+        min-height: 112px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+      }
+
+      .drawer-cell strong {
+        display: block;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+
+      .drawer-cell p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 60;
+        min-width: 280px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        border-radius: 16px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .toast.active {
+        display: flex;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="login-gate" id="loginGate">
+      <canvas class="gate-canvas" id="gateCanvas"></canvas>
+      <div class="gate-story">
+        <div class="brand">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <strong>NOVA Synapse</strong>
+            <span>智能培训中枢</span>
+          </div>
+        </div>
+
+        <div class="gate-copy">
+          <div class="eyebrow"><i data-lucide="sparkles"></i> Organization Learning Intelligence</div>
+          <h1>让培训部门拥有一张会思考的组织学习图。</h1>
+          <p>它看懂课程、员工、部门、证书与风险之间的关系，主动提出下一步动作，并把培训负责人从重复追踪中解放出来。</p>
+        </div>
+
+        <div class="pulse-strip">
+          <div class="pulse-unit"><span>组织健康度</span><strong>86</strong></div>
+          <div class="pulse-unit"><span>AI 预警</span><strong>7</strong></div>
+          <div class="pulse-unit"><span>自动化动作</span><strong>32</strong></div>
+          <div class="pulse-unit"><span>学习路径</span><strong>18</strong></div>
+        </div>
+      </div>
+
+      <form class="access-console" id="loginForm">
+        <div class="mark" aria-hidden="true"></div>
+        <h2>进入中枢</h2>
+        <p>以培训负责人身份进入组织学习态势空间</p>
+
+        <div class="field">
+          <label for="tenant">组织空间</label>
+          <div class="input-shell">
+            <i data-lucide="building-2"></i>
+            <select id="tenant">
+              <option>华东事业部 · Q3 学习周期</option>
+              <option>总部职能中心 · 领导力项目</option>
+              <option>研发平台组织 · 技术认证</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="account">账号</label>
+          <div class="input-shell">
+            <i data-lucide="fingerprint"></i>
+            <input id="account" autocomplete="username" value="training.owner" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">密钥</label>
+          <div class="input-shell">
+            <i data-lucide="key-round"></i>
+            <input id="password" type="password" autocomplete="current-password" value="synapse2026" />
+          </div>
+        </div>
+
+        <div class="login-note">
+          <label><input type="checkbox" checked /> 启用智能洞察</label>
+          <button class="ghost" type="button" data-action="sso">企业 SSO</button>
+        </div>
+
+        <button class="primary full" type="submit"><i data-lucide="scan-face"></i> 登录并读取组织状态</button>
+      </form>
+    </section>
+
+    <section class="synapse-hub" id="hub">
+      <header class="top-command">
+        <div class="brand">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <strong>NOVA Synapse</strong>
+            <span>华东事业部 · 214 名员工</span>
+          </div>
+        </div>
+
+        <label class="command-input">
+          <i data-lucide="wand-sparkles"></i>
+          <input id="globalCommand" placeholder="输入指令，例如：找出本周最需要干预的部门" />
+        </label>
+
+        <div class="top-actions">
+          <button class="icon-button" type="button" data-action="refresh" title="刷新"><i data-lucide="refresh-cw"></i></button>
+          <button class="icon-button" type="button" data-action="export" title="导出"><i data-lucide="download"></i></button>
+          <button class="secondary" type="button" data-action="open-drawer"><i data-lucide="layers-3"></i> 课程矩阵</button>
+          <button class="primary" type="button" data-action="autopilot"><i data-lucide="bot"></i> 启动自动巡检</button>
+          <div class="avatar">林</div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="left-rail">
+          <div class="rail-head">
+            <h2>智能行动队列</h2>
+            <span class="tag risk">7 项预警</span>
+          </div>
+
+          <div class="pulse-panel">
+            <div class="muted">组织学习健康度</div>
+            <div class="health-ring"><strong>86</strong></div>
+            <p class="muted">风险集中在区域销售、数据安全续证和管理者训练营缺席率。</p>
+          </div>
+
+          <div class="mission-stack">
+            <article class="mission risk" data-focus="区域销售">
+              <h3>区域销售合规课完成率异常</h3>
+              <p>78 人中 31 人未完成，预计 3 天后影响季度合规目标。</p>
+              <div class="mission-foot"><span class="tag risk">高风险</span><button class="ghost" type="button" data-action="remind-sales">生成提醒</button></div>
+            </article>
+            <article class="mission warn" data-focus="证书续期">
+              <h3>24 张安全证书即将到期</h3>
+              <p>建议自动分配复训课，并为缺席人员生成补考窗口。</p>
+              <div class="mission-foot"><span class="tag warn">续期</span><button class="ghost" type="button" data-action="renew">创建复训</button></div>
+            </article>
+            <article class="mission ok" data-focus="客户成功部">
+              <h3>客户成功部可作为最佳实践</h3>
+              <p>完成率 92%，课程评分 4.8，可复制其学习节奏到销售团队。</p>
+              <div class="mission-foot"><span class="tag ok">可复用</span><button class="ghost" type="button" data-action="copy-plan">复制路径</button></div>
+            </article>
+            <article class="mission warn" data-focus="管理者训练营">
+              <h3>管理者训练营缺席率升高</h3>
+              <p>过去两场直播平均缺席 22%，建议改为 20 分钟微课组合。</p>
+              <div class="mission-foot"><span class="tag warn">体验</span><button class="ghost" type="button" data-action="reshape">重排课程</button></div>
+            </article>
+          </div>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-head">
+            <div>
+              <h1>组织学习图谱</h1>
+              <p id="stageSummary">中枢正在监测课程、部门、员工、证书和考试之间的实时关系。</p>
+            </div>
+            <div class="mode-switch" id="modeSwitch">
+              <button class="mode active" type="button" data-mode="pulse">态势</button>
+              <button class="mode" type="button" data-mode="risk">风险</button>
+              <button class="mode" type="button" data-mode="path">路径</button>
+              <button class="mode" type="button" data-mode="automation">自动化</button>
+            </div>
+          </div>
+
+          <div class="map-shell">
+            <canvas id="synapseCanvas"></canvas>
+            <svg class="route-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M150 120 C270 120 350 235 500 280 C650 325 740 155 850 170"></path>
+              <path d="M235 445 C320 365 420 340 500 280 C640 185 705 330 880 380"></path>
+              <path d="M500 88 C520 178 520 220 500 280 C470 365 395 395 300 430"></path>
+              <path d="M500 280 C590 342 620 430 610 466"></path>
+            </svg>
+
+            <button class="department dept-1 active" style="--score: 92%" type="button" data-dept="客户成功部" data-score="92" data-risk="低">
+              <strong>客户成功部</strong><span>38 人 · 完成率 92%</span><i></i>
+            </button>
+            <button class="department dept-2" style="--score: 81%" type="button" data-dept="新员工群组" data-score="81" data-risk="中">
+              <strong>新员工群组</strong><span>48 人 · 完成率 81%</span><i></i>
+            </button>
+            <button class="department dept-3 risk" style="--score: 49%" type="button" data-dept="区域销售" data-score="49" data-risk="高">
+              <strong>区域销售</strong><span>78 人 · 完成率 49%</span><i></i>
+            </button>
+            <button class="department dept-4" style="--score: 71%" type="button" data-dept="供应链运营" data-score="71" data-risk="中">
+              <strong>供应链运营</strong><span>46 人 · 完成率 71%</span><i></i>
+            </button>
+            <button class="department dept-5" style="--score: 64%" type="button" data-dept="研发平台组" data-score="64" data-risk="中">
+              <strong>研发平台组</strong><span>52 人 · 完成率 64%</span><i></i>
+            </button>
+            <button class="department dept-6 risk" style="--score: 58%" type="button" data-dept="数据安全认证" data-score="58" data-risk="高">
+              <strong>数据安全认证</strong><span>214 人 · 24 张到期</span><i></i>
+            </button>
+
+            <div class="center-core">
+              <div>
+                <strong id="coreScore">86</strong>
+                <span id="coreLabel">组织健康度</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-dock">
+            <div class="insight"><span>本周学习动作</span><strong>1,284</strong></div>
+            <div class="insight"><span>课程质量评分</span><strong>4.7</strong></div>
+            <div class="insight"><span>预测延期人数</span><strong>31</strong></div>
+            <div class="insight"><span>可自动处理</span><strong>68%</strong></div>
+          </div>
+        </section>
+
+        <aside class="right-rail assistant">
+          <div class="rail-head">
+            <h2>AI 指挥助手</h2>
+            <span class="tag ok">在线</span>
+          </div>
+
+          <div class="conversation" id="conversation">
+            <div class="message ai">
+              <strong>我已经读完本周组织学习状态</strong>
+              <p>最需要处理的是区域销售合规课程、数据安全证书续期，以及管理者训练营缺席率。建议先自动生成提醒和补考计划。</p>
+            </div>
+            <div class="message">
+              <strong>系统观察</strong>
+              <p>客户成功部的学习节奏表现最好，可以被提炼为模板并复制到低完成率团队。</p>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="command-chip" type="button" data-prompt="生成区域销售的提醒文案"><i data-lucide="send"></i> 生成提醒</button>
+            <button class="command-chip" type="button" data-prompt="为证书到期人员创建复训路径"><i data-lucide="route"></i> 复训路径</button>
+            <button class="command-chip" type="button" data-prompt="输出本周培训运营周报"><i data-lucide="file-text"></i> 运营周报</button>
+            <button class="command-chip" type="button" data-prompt="找出最值得优化的课程"><i data-lucide="scan-search"></i> 课程诊断</button>
+          </div>
+
+          <div class="composer">
+            <label class="input-shell">
+              <i data-lucide="message-square-text"></i>
+              <input id="assistantInput" placeholder="向中枢提问或下达任务" />
+            </label>
+            <button class="primary" type="button" id="sendPrompt"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <section class="drawer" id="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2>课程矩阵</h2>
+          <span class="muted">从课程中心切换成能力矩阵，直接查看课程对组织能力的覆盖情况。</span>
+        </div>
+        <button class="icon-button" type="button" data-action="close-drawer"><i data-lucide="x"></i></button>
+      </div>
+      <div class="drawer-grid">
+        <div class="drawer-cell"><strong>合规安全</strong><p>6 门课 · 覆盖 214 人 · 24 张证书预警</p></div>
+        <div class="drawer-cell"><strong>新员工成长</strong><p>8 门课 · 入职 30 天路径 · 完成率 81%</p></div>
+        <div class="drawer-cell"><strong>AI 与数据能力</strong><p>5 门课 · 推荐给 76 人 · 评分 4.8</p></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"><i data-lucide="sparkles"></i><span id="toastText">操作成功</span></div>
+
+    <script>
+      const loginGate = document.querySelector("#loginGate");
+      const hub = document.querySelector("#hub");
+      const loginForm = document.querySelector("#loginForm");
+      const gateCanvas = document.querySelector("#gateCanvas");
+      const synapseCanvas = document.querySelector("#synapseCanvas");
+      const toast = document.querySelector("#toast");
+      const toastText = document.querySelector("#toastText");
+      const drawer = document.querySelector("#drawer");
+      const conversation = document.querySelector("#conversation");
+      const assistantInput = document.querySelector("#assistantInput");
+      const stageSummary = document.querySelector("#stageSummary");
+      const coreScore = document.querySelector("#coreScore");
+      const coreLabel = document.querySelector("#coreLabel");
+      let toastTimer;
+
+      function showToast(message) {
+        toastText.textContent = message;
+        toast.classList.add("active");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("active"), 2300);
+      }
+
+      function addMessage(title, copy, ai = true) {
+        const item = document.createElement("div");
+        item.className = `message ${ai ? "ai" : ""}`;
+        item.innerHTML = `<strong>${title}</strong><p>${copy}</p>`;
+        conversation.append(item);
+        conversation.scrollTop = conversation.scrollHeight;
+      }
+
+      function runPrompt(prompt) {
+        if (!prompt.trim()) return;
+        addMessage("你", prompt, false);
+        const answer = prompt.includes("周报")
+          ? "已生成周报结构：总体完成率 82%，高风险部门 2 个，建议动作 4 项，并附带负责人跟进清单。"
+          : prompt.includes("证书")
+            ? "已筛出 24 名证书到期人员，建议自动分配 20 分钟复训课，并设置 7 月 12 日补考窗口。"
+            : prompt.includes("课程")
+              ? "课程诊断完成：管理者训练营直播时长偏长，建议拆成 4 个微课并加入情景测评。"
+              : "已根据当前组织学习图谱生成行动建议，并准备好可执行的提醒、分配和追踪动作。";
+        window.setTimeout(() => addMessage("NOVA 建议", answer, true), 260);
+        assistantInput.value = "";
+      }
+
+      function resizeCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+        canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        return { ctx, width: rect.width, height: rect.height };
+      }
+
+      function drawNetwork(canvas, intensity = 1) {
+        const { ctx, width, height } = resizeCanvas(canvas);
+        ctx.clearRect(0, 0, width, height);
+        const points = [
+          [width * 0.14, height * 0.2, "#2563eb"],
+          [width * 0.38, height * 0.12, "#06b6d4"],
+          [width * 0.72, height * 0.24, "#f43f5e"],
+          [width * 0.24, height * 0.78, "#10b981"],
+          [width * 0.54, height * 0.82, "#7c3aed"],
+          [width * 0.85, height * 0.66, "#f59e0b"],
+          [width * 0.5, height * 0.5, "#111827"],
+        ];
+
+        ctx.lineWidth = 1;
+        points.forEach((point, index) => {
+          points.slice(index + 1).forEach((next) => {
+            const dx = point[0] - next[0];
+            const dy = point[1] - next[1];
+            const distance = Math.hypot(dx, dy);
+            if (distance < width * 0.45) {
+              ctx.strokeStyle = `rgba(37, 99, 235, ${0.08 * intensity})`;
+              ctx.beginPath();
+              ctx.moveTo(point[0], point[1]);
+              ctx.lineTo(next[0], next[1]);
+              ctx.stroke();
+            }
+          });
+        });
+
+        points.forEach(([x, y, color], index) => {
+          ctx.fillStyle = color;
+          ctx.globalAlpha = index === 6 ? 0.18 : 0.16;
+          ctx.beginPath();
+          ctx.arc(x, y, index === 6 ? 72 : 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+      }
+
+      function bootVisuals() {
+        drawNetwork(gateCanvas, 0.7);
+        drawNetwork(synapseCanvas, 1);
+      }
+
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        loginGate.classList.add("hidden");
+        hub.classList.add("active");
+        window.setTimeout(() => {
+          bootVisuals();
+          showToast("登录成功，已读取组织学习状态");
+        }, 80);
+      });
+
+      document.addEventListener("click", (event) => {
+        const action = event.target.closest("[data-action]")?.dataset.action;
+        if (action === "open-drawer") drawer.classList.add("active");
+        if (action === "close-drawer") drawer.classList.remove("active");
+        if (action === "refresh") showToast("组织状态已刷新");
+        if (action === "export") showToast("态势报告导出任务已创建");
+        if (action === "autopilot") {
+          showToast("自动巡检已启动");
+          addMessage("自动巡检启动", "我会持续监测延期风险、证书到期、低评分课程和缺席异常，并把可自动处理的动作放入队列。");
+        }
+        if (action === "sso") showToast("企业 SSO 已准备");
+        if (action === "remind-sales") runPrompt("生成区域销售的提醒文案");
+        if (action === "renew") runPrompt("为证书到期人员创建复训路径");
+        if (action === "copy-plan") runPrompt("把客户成功部学习路径复制给区域销售");
+        if (action === "reshape") runPrompt("重排管理者训练营课程");
+
+        const prompt = event.target.closest("[data-prompt]")?.dataset.prompt;
+        if (prompt) runPrompt(prompt);
+
+        const dept = event.target.closest(".department");
+        if (dept) {
+          document.querySelectorAll(".department").forEach((item) => item.classList.remove("active"));
+          dept.classList.add("active");
+          coreScore.textContent = dept.dataset.score;
+          coreLabel.textContent = `${dept.dataset.dept}健康度`;
+          stageSummary.textContent = `${dept.dataset.dept}当前风险等级为${dept.dataset.risk}，中枢已重新计算课程、考试和证书状态。`;
+          showToast(`已聚焦 ${dept.dataset.dept}`);
+        }
+      });
+
+      document.querySelector("#modeSwitch").addEventListener("click", (event) => {
+        const mode = event.target.closest("[data-mode]");
+        if (!mode) return;
+        document.querySelectorAll(".mode").forEach((item) => item.classList.remove("active"));
+        mode.classList.add("active");
+        const copy = {
+          pulse: "中枢正在监测课程、部门、员工、证书和考试之间的实时关系。",
+          risk: "风险视图突出显示低完成率、证书到期和缺席异常。",
+          path: "路径视图将岗位、课程、考试和证书串成可执行学习旅程。",
+          automation: "自动化视图显示可由系统代办的提醒、分配、补考和报告动作。",
+        };
+        stageSummary.textContent = copy[mode.dataset.mode];
+        showToast(`已切换到${mode.textContent}视图`);
+      });
+
+      document.querySelector("#sendPrompt").addEventListener("click", () => runPrompt(assistantInput.value));
+      assistantInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") runPrompt(assistantInput.value);
+      });
+
+      document.querySelector("#globalCommand").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          runPrompt(event.currentTarget.value || "找出本周最需要干预的部门");
+          event.currentTarget.value = "";
+        }
+      });
+
+      window.addEventListener("resize", bootVisuals);
+      lucide.createIcons({ attrs: { width: 18, height: 18, strokeWidth: 1.9 } });
+      bootVisuals();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NOVA Lumina 苹果拟态智能培训中枢</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      :root {
+        --paper: #f7f8fb;
+        --milk: rgba(255, 255, 255, 0.68);
+        --glass: rgba(255, 255, 255, 0.52);
+        --deep-glass: rgba(255, 255, 255, 0.78);
+        --ink: #151923;
+        --text: #2f3949;
+        --muted: #7a8494;
+        --hairline: rgba(255, 255, 255, 0.72);
+        --line: rgba(188, 200, 220, 0.56);
+        --blue: #007aff;
+        --teal: #00b8d4;
+        --green: #30d158;
+        --mint: #66d4c6;
+        --orange: #ff9f0a;
+        --pink: #ff375f;
+        --indigo: #5856d6;
+        --shadow: 0 30px 90px rgba(63, 81, 115, 0.18);
+        --float-shadow: 0 18px 45px rgba(63, 81, 115, 0.12);
+        --inset: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(255, 255, 255, 0.38);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-width: 1320px;
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background:
+          linear-gradient(120deg, rgba(0, 122, 255, 0.09), transparent 34%),
+          linear-gradient(240deg, rgba(48, 209, 88, 0.08), transparent 38%),
+          linear-gradient(180deg, #fbfcff 0%, #eef3fb 100%);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        overflow: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.42) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.68), transparent 78%);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      .glass {
+        border: 1px solid var(--hairline);
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.46)),
+          var(--glass);
+        box-shadow: var(--shadow), var(--inset);
+        backdrop-filter: blur(28px) saturate(1.35);
+      }
+
+      .login,
+      .lumina {
+        min-height: 100vh;
+      }
+
+      .login {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(760px, 1fr) 430px;
+        gap: 34px;
+        padding: 32px;
+      }
+
+      #ambientCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .login-stage {
+        position: relative;
+        z-index: 1;
+        min-height: calc(100vh - 64px);
+        border-radius: 42px;
+        overflow: hidden;
+      }
+
+      .login-stage::before {
+        content: "";
+        position: absolute;
+        inset: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 32px;
+        pointer-events: none;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.18)),
+          conic-gradient(from 160deg, var(--blue), var(--teal), var(--green), var(--orange), var(--pink), var(--indigo), var(--blue));
+        box-shadow: 0 16px 36px rgba(0, 122, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+      }
+
+      .brand strong {
+        display: block;
+        color: var(--ink);
+        font-size: 18px;
+        letter-spacing: 0;
+      }
+
+      .brand span,
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .stage-top {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 30px;
+      }
+
+      .signal-pill {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 14px;
+        border-radius: 999px;
+        color: #245a78;
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 10px 28px rgba(63, 81, 115, 0.09);
+        backdrop-filter: blur(20px);
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 1;
+        width: 760px;
+        margin: 120px 0 0 58px;
+      }
+
+      .hero-copy .eyebrow {
+        width: fit-content;
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-radius: 999px;
+        color: var(--blue);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .hero-copy h1 {
+        margin: 24px 0 18px;
+        color: var(--ink);
+        font-size: 72px;
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .hero-copy p {
+        width: 610px;
+        margin: 0;
+        color: #536173;
+        font-size: 18px;
+        line-height: 1.82;
+      }
+
+      .floating-preview {
+        position: absolute;
+        right: 42px;
+        bottom: 38px;
+        z-index: 1;
+        width: 620px;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 14px;
+      }
+
+      .preview-card {
+        min-height: 166px;
+        padding: 18px;
+        border-radius: 28px;
+      }
+
+      .preview-card span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .preview-card strong {
+        display: block;
+        margin-top: 18px;
+        color: var(--ink);
+        font-size: 42px;
+        line-height: 1;
+      }
+
+      .mini-wave {
+        height: 44px;
+        margin-top: 18px;
+        border-radius: 18px;
+        background:
+          linear-gradient(90deg, rgba(0, 122, 255, 0.18), rgba(0, 184, 212, 0.1)),
+          linear-gradient(135deg, transparent 0 12%, rgba(255, 255, 255, 0.8) 12% 18%, transparent 18% 30%, rgba(255, 255, 255, 0.72) 30% 38%, transparent 38% 100%);
+      }
+
+      .login-panel {
+        position: relative;
+        z-index: 1;
+        align-self: center;
+        padding: 28px;
+        border-radius: 34px;
+      }
+
+      .login-panel h2 {
+        margin: 28px 0 6px;
+        color: var(--ink);
+        font-size: 31px;
+        letter-spacing: 0;
+      }
+
+      .login-panel p {
+        margin: 0 0 26px;
+        color: var(--muted);
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+
+      .field label {
+        color: #566174;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .input-shell {
+        height: 50px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border: 1px solid rgba(188, 200, 220, 0.52);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 10px 24px rgba(63, 81, 115, 0.06);
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .input-shell:focus-within {
+        border-color: rgba(0, 122, 255, 0.5);
+        box-shadow: var(--inset), 0 0 0 5px rgba(0, 122, 255, 0.1);
+        transform: translateY(-1px);
+      }
+
+      input,
+      select {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+      }
+
+      .login-tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 4px 0 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .login-tools label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .login-tools input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--blue);
+      }
+
+      .primary,
+      .secondary,
+      .soft,
+      .icon-button,
+      .dock-button,
+      .quick-button {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 16px;
+        transition: transform 170ms ease, box-shadow 170ms ease, background 170ms ease;
+      }
+
+      .primary {
+        padding: 0 18px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--blue), var(--teal));
+        box-shadow: 0 16px 34px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      .primary:hover,
+      .secondary:hover,
+      .soft:hover,
+      .icon-button:hover,
+      .dock-button:hover,
+      .quick-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .primary.full {
+        width: 100%;
+        height: 52px;
+      }
+
+      .secondary {
+        padding: 0 14px;
+        color: var(--text);
+        border: 1px solid rgba(188, 200, 220, 0.54);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset), 0 12px 28px rgba(63, 81, 115, 0.08);
+      }
+
+      .soft {
+        padding: 0 12px;
+        color: var(--blue);
+        background: transparent;
+      }
+
+      .sso-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .sso-row button {
+        height: 42px;
+        border-radius: 16px;
+        color: #566174;
+        border: 1px solid rgba(188, 200, 220, 0.5);
+        background: rgba(255, 255, 255, 0.54);
+        box-shadow: var(--inset);
+      }
+
+      .lumina {
+        display: none;
+        grid-template-rows: 78px minmax(0, 1fr) 78px;
+        padding: 18px;
+        gap: 14px;
+      }
+
+      .lumina.active {
+        display: grid;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 270px minmax(420px, 1fr) auto;
+        align-items: center;
+        gap: 16px;
+        padding: 0 18px;
+        border-radius: 28px;
+      }
+
+      .command {
+        height: 50px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.54);
+        box-shadow: var(--inset), 0 12px 30px rgba(63, 81, 115, 0.08);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .icon-button {
+        width: 44px;
+        color: #536173;
+        border: 1px solid rgba(188, 200, 220, 0.52);
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 10px 26px rgba(63, 81, 115, 0.08);
+      }
+
+      .avatar {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--indigo), var(--blue));
+        box-shadow: 0 16px 34px rgba(88, 86, 214, 0.22);
+      }
+
+      .spatial {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 330px minmax(620px, 1fr) 370px;
+        gap: 14px;
+      }
+
+      .pane {
+        min-height: 0;
+        border-radius: 32px;
+        overflow: hidden;
+      }
+
+      .pane-head {
+        min-height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px;
+      }
+
+      .pane-head h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+
+      .badge {
+        min-height: 26px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 9px;
+        border-radius: 999px;
+        color: #536173;
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset);
+        font-size: 12px;
+      }
+
+      .badge.risk {
+        color: #bf1d3b;
+        background: rgba(255, 55, 95, 0.1);
+      }
+
+      .badge.good {
+        color: #0f7c3a;
+        background: rgba(48, 209, 88, 0.14);
+      }
+
+      .today-stack {
+        height: calc(100% - 66px);
+        padding: 0 14px 14px;
+        display: grid;
+        grid-template-rows: 178px minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .health-tile {
+        position: relative;
+        padding: 18px;
+        border-radius: 26px;
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.5)),
+          linear-gradient(135deg, rgba(0, 122, 255, 0.09), rgba(48, 209, 88, 0.1));
+        box-shadow: var(--inset), var(--float-shadow);
+        overflow: hidden;
+      }
+
+      .health-tile strong {
+        display: block;
+        margin-top: 14px;
+        color: var(--ink);
+        font-size: 48px;
+        line-height: 1;
+      }
+
+      .health-tile canvas {
+        position: absolute;
+        right: 12px;
+        bottom: 8px;
+        width: 154px;
+        height: 86px;
+      }
+
+      .mission-list {
+        min-height: 0;
+        display: grid;
+        gap: 10px;
+        overflow: auto;
+      }
+
+      .mission {
+        padding: 14px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 12px 26px rgba(63, 81, 115, 0.07);
+      }
+
+      .mission h3 {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .mission p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.58;
+      }
+
+      .mission-foot {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        grid-template-rows: 92px minmax(0, 1fr) 116px;
+      }
+
+      .stage-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 20px 22px 12px;
+      }
+
+      .stage-title h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 32px;
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .stage-title p {
+        margin: 7px 0 0;
+        color: var(--muted);
+      }
+
+      .segmented {
+        display: flex;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.52);
+        box-shadow: var(--inset);
+      }
+
+      .segment {
+        min-height: 34px;
+        padding: 0 12px;
+        border-radius: 16px;
+        color: #627085;
+        background: transparent;
+      }
+
+      .segment.active {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 8px 18px rgba(63, 81, 115, 0.1), var(--inset);
+      }
+
+      .lens {
+        position: relative;
+        margin: 0 18px;
+        border-radius: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+          rgba(255, 255, 255, 0.35);
+        background-size: 46px 46px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+
+      #mapCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .learning-paths {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .learning-paths path {
+        fill: none;
+        stroke: rgba(0, 122, 255, 0.2);
+        stroke-width: 1.5;
+        stroke-dasharray: 8 8;
+      }
+
+      .dept-card {
+        position: absolute;
+        width: 158px;
+        min-height: 92px;
+        padding: 13px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset), 0 18px 38px rgba(63, 81, 115, 0.1);
+        backdrop-filter: blur(22px);
+        text-align: left;
+      }
+
+      .dept-card.active {
+        box-shadow: var(--inset), 0 22px 50px rgba(0, 122, 255, 0.22);
+      }
+
+      .dept-card strong {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .dept-card span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .dept-card .meter {
+        height: 6px;
+        margin-top: 11px;
+        border-radius: 999px;
+        background: rgba(126, 145, 170, 0.18);
+        overflow: hidden;
+      }
+
+      .dept-card .meter i {
+        display: block;
+        width: var(--score);
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--teal));
+      }
+
+      .dept-card.risk .meter i {
+        background: linear-gradient(90deg, var(--pink), var(--orange));
+      }
+
+      .dept-a {
+        left: 8%;
+        top: 16%;
+      }
+
+      .dept-b {
+        left: 38%;
+        top: 9%;
+      }
+
+      .dept-c {
+        right: 9%;
+        top: 18%;
+      }
+
+      .dept-d {
+        left: 17%;
+        bottom: 15%;
+      }
+
+      .dept-e {
+        left: 50%;
+        bottom: 10%;
+      }
+
+      .dept-f {
+        right: 8%;
+        bottom: 22%;
+      }
+
+      .core-glass {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 250px;
+        min-height: 178px;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        border-radius: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.86);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset), 0 24px 64px rgba(0, 122, 255, 0.16);
+        backdrop-filter: blur(28px) saturate(1.4);
+      }
+
+      .core-glass strong {
+        display: block;
+        color: var(--ink);
+        font-size: 58px;
+        line-height: 1;
+      }
+
+      .core-glass span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .core-glass button {
+        margin-top: 14px;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 14px 18px 18px;
+      }
+
+      .metric {
+        padding: 14px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 12px 26px rgba(63, 81, 115, 0.07);
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 9px;
+        color: var(--ink);
+        font-size: 26px;
+      }
+
+      .assistant {
+        display: grid;
+        grid-template-rows: 66px minmax(0, 1fr) 112px;
+      }
+
+      .chat {
+        min-height: 0;
+        display: grid;
+        gap: 10px;
+        padding: 0 14px 14px;
+        overflow: auto;
+      }
+
+      .bubble {
+        padding: 14px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: var(--inset), 0 12px 26px rgba(63, 81, 115, 0.07);
+      }
+
+      .bubble.ai {
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(235, 247, 255, 0.58)),
+          rgba(255, 255, 255, 0.58);
+      }
+
+      .bubble strong {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--ink);
+      }
+
+      .bubble p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .quick-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 0 14px 12px;
+      }
+
+      .quick-button {
+        justify-content: flex-start;
+        padding: 0 11px;
+        color: #566174;
+        border: 1px solid rgba(188, 200, 220, 0.5);
+        background: rgba(255, 255, 255, 0.56);
+        box-shadow: var(--inset);
+        font-size: 13px;
+      }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 0 14px 14px;
+      }
+
+      .composer .input-shell {
+        flex: 1;
+        height: 44px;
+      }
+
+      .dock {
+        width: fit-content;
+        max-width: calc(100vw - 36px);
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px;
+        border-radius: 26px;
+      }
+
+      .dock-button {
+        min-width: 112px;
+        padding: 0 14px;
+        color: #536173;
+        background: transparent;
+      }
+
+      .dock-button.active {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 10px 22px rgba(63, 81, 115, 0.1), var(--inset);
+      }
+
+      .drawer {
+        position: fixed;
+        left: 50%;
+        bottom: 112px;
+        z-index: 30;
+        width: 820px;
+        transform: translateX(-50%) translateY(130%);
+        padding: 18px;
+        border-radius: 32px;
+        transition: transform 220ms ease;
+      }
+
+      .drawer.active {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .drawer-head h2 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 20px;
+      }
+
+      .course-matrix {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .matrix-card {
+        min-height: 132px;
+        padding: 15px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: var(--inset);
+      }
+
+      .matrix-card strong {
+        display: block;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+
+      .matrix-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .toast {
+        position: fixed;
+        right: 26px;
+        bottom: 26px;
+        z-index: 60;
+        min-width: 280px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 20px;
+      }
+
+      .toast.active {
+        display: flex;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="ambientCanvas"></canvas>
+
+    <section class="login" id="login">
+      <div class="login-stage glass">
+        <div class="stage-top">
+          <div class="brand">
+            <div class="mark" aria-hidden="true"></div>
+            <div>
+              <strong>NOVA Lumina</strong>
+              <span>Apple-like Learning Intelligence</span>
+            </div>
+          </div>
+          <div class="signal-pill"><i data-lucide="activity"></i> 组织学习状态实时同步</div>
+        </div>
+
+        <div class="hero-copy">
+          <div class="eyebrow"><i data-lucide="sparkles"></i> Spatial Training Center</div>
+          <h1>培训中枢，也可以像一块会呼吸的玻璃。</h1>
+          <p>用柔和拟态、空间层级和智能行动，把课程、组织、风险和自动化能力收拢到一个让人愿意停留的界面里。</p>
+        </div>
+
+        <div class="floating-preview">
+          <div class="preview-card glass">
+            <span>组织学习健康度</span>
+            <strong>88</strong>
+            <div class="mini-wave"></div>
+          </div>
+          <div class="preview-card glass">
+            <span>智能行动</span>
+            <strong>24</strong>
+            <p class="muted">提醒、复训、补考、报告均可自动生成</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="login-panel glass" id="loginForm">
+        <div class="mark" aria-hidden="true"></div>
+        <h2>进入 Lumina</h2>
+        <p>以培训负责人身份打开空间化智能中枢</p>
+
+        <div class="field">
+          <label for="space">组织空间</label>
+          <div class="input-shell">
+            <i data-lucide="building-2"></i>
+            <select id="space">
+              <option>华东事业部 · Q3 学习周期</option>
+              <option>总部职能中心 · 领导力项目</option>
+              <option>研发平台组织 · 技术认证</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="account">账号</label>
+          <div class="input-shell">
+            <i data-lucide="fingerprint"></i>
+            <input id="account" value="learning.owner" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="secret">安全密钥</label>
+          <div class="input-shell">
+            <i data-lucide="key-round"></i>
+            <input id="secret" type="password" value="lumina2026" autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div class="login-tools">
+          <label><input type="checkbox" checked /> 启用智能巡检</label>
+          <button class="soft" type="button" data-toast="已切换到企业 SSO 登录">企业 SSO</button>
+        </div>
+
+        <button class="primary full" type="submit"><i data-lucide="scan-face"></i> 登录并生成学习空间</button>
+
+        <div class="sso-row">
+          <button type="button" data-toast="钉钉授权已准备">钉钉</button>
+          <button type="button" data-toast="企业微信授权已准备">企微</button>
+          <button type="button" data-toast="飞书授权已准备">飞书</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="lumina" id="lumina">
+      <header class="topbar glass">
+        <div class="brand">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <strong>NOVA Lumina</strong>
+            <span>华东事业部 · 214 名员工</span>
+          </div>
+        </div>
+
+        <label class="command">
+          <i data-lucide="wand-sparkles"></i>
+          <input id="globalCommand" placeholder="询问 Lumina，例如：今天最需要我处理什么？" />
+        </label>
+
+        <div class="top-actions">
+          <button class="icon-button" type="button" title="刷新" data-toast="组织学习状态已刷新"><i data-lucide="refresh-cw"></i></button>
+          <button class="icon-button" type="button" title="导出" data-toast="已生成空间态势快照"><i data-lucide="download"></i></button>
+          <button class="secondary" type="button" id="openMatrix"><i data-lucide="layers-3"></i> 能力矩阵</button>
+          <button class="primary" type="button" id="autoPilot"><i data-lucide="bot"></i> 自动巡检</button>
+          <div class="avatar">林</div>
+        </div>
+      </header>
+
+      <main class="spatial">
+        <aside class="pane glass">
+          <div class="pane-head">
+            <h2>今日智能行动</h2>
+            <span class="badge risk">3 个高优先级</span>
+          </div>
+
+          <div class="today-stack">
+            <div class="health-tile">
+              <span class="muted">组织学习健康度</span>
+              <strong id="healthValue">88</strong>
+              <span class="badge good">较上周 +6</span>
+              <canvas id="sparkCanvas"></canvas>
+            </div>
+
+            <div class="mission-list">
+              <article class="mission" data-focus="区域销售">
+                <h3>区域销售合规课落后</h3>
+                <p>31 人预计延期，建议生成个性化提醒并追加补课窗口。</p>
+                <div class="mission-foot"><span class="badge risk">高风险</span><button class="soft" type="button" data-prompt="生成区域销售合规课提醒">生成提醒</button></div>
+              </article>
+              <article class="mission" data-focus="数据安全认证">
+                <h3>证书续期进入密集窗口</h3>
+                <p>24 张证书 30 天内到期，Lumina 可自动分配复训路径。</p>
+                <div class="mission-foot"><span class="badge">续期</span><button class="soft" type="button" data-prompt="创建证书续期复训路径">创建路径</button></div>
+              </article>
+              <article class="mission" data-focus="客户成功部">
+                <h3>客户成功部路径可复制</h3>
+                <p>学习节奏、直播参与和测评表现均稳定高于平均线。</p>
+                <div class="mission-foot"><span class="badge good">最佳实践</span><button class="soft" type="button" data-prompt="提炼客户成功部学习路径">提炼模板</button></div>
+              </article>
+              <article class="mission" data-focus="管理者训练营">
+                <h3>管理者训练营需要轻量化</h3>
+                <p>直播缺席率升高，建议拆成微课和场景测评组合。</p>
+                <div class="mission-foot"><span class="badge">体验优化</span><button class="soft" type="button" data-prompt="重排管理者训练营课程">重排</button></div>
+              </article>
+            </div>
+          </div>
+        </aside>
+
+        <section class="stage glass">
+          <div class="stage-title">
+            <div>
+              <h1>空间化组织学习态势</h1>
+              <p id="summary">Lumina 正在以课程、部门、考试、证书和学习行为构建实时状态。</p>
+            </div>
+            <div class="segmented" id="modeSwitch">
+              <button class="segment active" type="button" data-mode="pulse">态势</button>
+              <button class="segment" type="button" data-mode="risk">风险</button>
+              <button class="segment" type="button" data-mode="journey">路径</button>
+              <button class="segment" type="button" data-mode="auto">自动化</button>
+            </div>
+          </div>
+
+          <div class="lens">
+            <canvas id="mapCanvas"></canvas>
+            <svg class="learning-paths" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M138 132 C260 90 355 210 500 280 C650 350 722 130 862 142"></path>
+              <path d="M240 430 C355 348 430 342 500 280 C612 182 690 330 872 370"></path>
+              <path d="M500 90 C540 176 538 232 500 280 C450 350 396 394 288 430"></path>
+              <path d="M500 280 C590 338 626 420 592 462"></path>
+            </svg>
+
+            <button class="dept-card dept-a active" style="--score: 92%" type="button" data-dept="客户成功部" data-score="92" data-risk="低">
+              <strong>客户成功部</strong><span>38 人 · 完成率 92%</span><div class="meter"><i></i></div>
+            </button>
+            <button class="dept-card dept-b" style="--score: 81%" type="button" data-dept="新员工群组" data-score="81" data-risk="中">
+              <strong>新员工群组</strong><span>48 人 · 完成率 81%</span><div class="meter"><i></i></div>
+            </button>
+            <button class="dept-card dept-c risk" style="--score: 49%" type="button" data-dept="区域销售" data-score="49" data-risk="高">
+              <strong>区域销售</strong><span>78 人 · 完成率 49%</span><div class="meter"><i></i></div>
+            </button>
+            <button class="dept-card dept-d" style="--score: 71%" type="button" data-dept="供应链运营" data-score="71" data-risk="中">
+              <strong>供应链运营</strong><span>46 人 · 完成率 71%</span><div class="meter"><i></i></div>
+            </button>
+            <button class="dept-card dept-e" style="--score: 64%" type="button" data-dept="研发平台组" data-score="64" data-risk="中">
+              <strong>研发平台组</strong><span>52 人 · 完成率 64%</span><div class="meter"><i></i></div>
+            </button>
+            <button class="dept-card dept-f risk" style="--score: 58%" type="button" data-dept="数据安全认证" data-score="58" data-risk="高">
+              <strong>数据安全认证</strong><span>214 人 · 24 张到期</span><div class="meter"><i></i></div>
+            </button>
+
+            <div class="core-glass">
+              <div>
+                <strong id="coreScore">88</strong>
+                <span id="coreLabel">组织健康度</span>
+                <button class="secondary" type="button" id="generateReport"><i data-lucide="file-sparkles"></i> 生成报告</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><span>本周学习动作</span><strong>1,284</strong></div>
+            <div class="metric"><span>课程体验评分</span><strong>4.8</strong></div>
+            <div class="metric"><span>预测延期人数</span><strong>31</strong></div>
+            <div class="metric"><span>可自动处理</span><strong>72%</strong></div>
+          </div>
+        </section>
+
+        <aside class="pane glass assistant">
+          <div class="pane-head">
+            <h2>Lumina 助手</h2>
+            <span class="badge good">在线</span>
+          </div>
+
+          <div class="chat" id="chat">
+            <div class="bubble ai">
+              <strong>我已经完成今日学习态势扫描</strong>
+              <p>建议先处理区域销售合规课延期和数据安全证书续期。客户成功部的学习路径可被提炼为模板。</p>
+            </div>
+            <div class="bubble">
+              <strong>系统观察</strong>
+              <p>课程完成率下降通常发生在直播后 48 小时内，建议把提醒动作前置到直播结束后 12 小时。</p>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <button class="quick-button" type="button" data-prompt="生成本周培训运营周报"><i data-lucide="file-text"></i> 运营周报</button>
+            <button class="quick-button" type="button" data-prompt="找出最高风险员工群体"><i data-lucide="scan-search"></i> 风险人群</button>
+            <button class="quick-button" type="button" data-prompt="创建证书到期复训路径"><i data-lucide="route"></i> 复训路径</button>
+            <button class="quick-button" type="button" data-prompt="优化管理者训练营课程"><i data-lucide="wand-sparkles"></i> 课程优化</button>
+          </div>
+
+          <div class="composer">
+            <label class="input-shell">
+              <i data-lucide="message-square-text"></i>
+              <input id="assistantInput" placeholder="向 Lumina 下达任务" />
+            </label>
+            <button class="primary" type="button" id="sendPrompt"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </aside>
+      </main>
+
+      <nav class="dock glass" id="dock">
+        <button class="dock-button active" type="button" data-view="pulse"><i data-lucide="radar"></i> 态势</button>
+        <button class="dock-button" type="button" data-view="courses"><i data-lucide="book-open-check"></i> 课程</button>
+        <button class="dock-button" type="button" data-view="risk"><i data-lucide="shield-alert"></i> 风险</button>
+        <button class="dock-button" type="button" data-view="automation"><i data-lucide="bot"></i> 自动化</button>
+        <button class="dock-button" type="button" data-view="people"><i data-lucide="users-round"></i> 员工</button>
+      </nav>
+    </section>
+
+    <section class="drawer glass" id="matrixDrawer">
+      <div class="drawer-head">
+        <div>
+          <h2>能力课程矩阵</h2>
+          <span class="muted">以能力覆盖而非课程列表组织培训内容。</span>
+        </div>
+        <button class="icon-button" type="button" id="closeMatrix"><i data-lucide="x"></i></button>
+      </div>
+      <div class="course-matrix">
+        <div class="matrix-card"><strong>合规安全</strong><p>6 门课程 · 覆盖 214 人 · 24 张证书即将到期。</p></div>
+        <div class="matrix-card"><strong>岗位成长</strong><p>8 条路径 · 新员工 30 天、销售进阶、管理者训练营。</p></div>
+        <div class="matrix-card"><strong>AI 与数据</strong><p>5 门课程 · 推荐给 76 人 · 平均评分 4.8。</p></div>
+      </div>
+    </section>
+
+    <div class="toast glass" id="toast"><i data-lucide="sparkles"></i><span id="toastText">操作成功</span></div>
+
+    <script>
+      const ambientCanvas = document.querySelector("#ambientCanvas");
+      const sparkCanvas = document.querySelector("#sparkCanvas");
+      const mapCanvas = document.querySelector("#mapCanvas");
+      const login = document.querySelector("#login");
+      const lumina = document.querySelector("#lumina");
+      const loginForm = document.querySelector("#loginForm");
+      const toast = document.querySelector("#toast");
+      const toastText = document.querySelector("#toastText");
+      const chat = document.querySelector("#chat");
+      const assistantInput = document.querySelector("#assistantInput");
+      const coreScore = document.querySelector("#coreScore");
+      const coreLabel = document.querySelector("#coreLabel");
+      const healthValue = document.querySelector("#healthValue");
+      const summary = document.querySelector("#summary");
+      const matrixDrawer = document.querySelector("#matrixDrawer");
+      let toastTimer;
+
+      function showToast(message) {
+        toastText.textContent = message;
+        toast.classList.add("active");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("active"), 2200);
+      }
+
+      function fitCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+        canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        return { ctx, width: rect.width, height: rect.height };
+      }
+
+      function drawAmbient() {
+        const { ctx, width, height } = fitCanvas(ambientCanvas);
+        ctx.clearRect(0, 0, width, height);
+        const ribbons = [
+          ["rgba(0,122,255,0.13)", 0.18, 0.64],
+          ["rgba(48,209,88,0.11)", 0.42, 0.36],
+          ["rgba(255,55,95,0.09)", 0.68, 0.5],
+        ];
+        ribbons.forEach(([color, base, amp], index) => {
+          ctx.beginPath();
+          ctx.moveTo(0, height * base);
+          for (let x = 0; x <= width; x += 24) {
+            const y = height * base + Math.sin(x / 160 + index * 1.7) * height * 0.05 * amp;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(width, height);
+          ctx.lineTo(0, height);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      }
+
+      function drawSpark() {
+        const { ctx, width, height } = fitCanvas(sparkCanvas);
+        ctx.clearRect(0, 0, width, height);
+        const gradient = ctx.createLinearGradient(0, 0, width, 0);
+        gradient.addColorStop(0, "#007aff");
+        gradient.addColorStop(1, "#30d158");
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const data = [0.72, 0.6, 0.68, 0.42, 0.52, 0.28, 0.44, 0.2, 0.32];
+        data.forEach((value, index) => {
+          const x = (width / (data.length - 1)) * index;
+          const y = height * value;
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      function drawMap() {
+        const { ctx, width, height } = fitCanvas(mapCanvas);
+        ctx.clearRect(0, 0, width, height);
+        const points = [
+          [width * 0.15, height * 0.22],
+          [width * 0.4, height * 0.16],
+          [width * 0.77, height * 0.24],
+          [width * 0.27, height * 0.75],
+          [width * 0.57, height * 0.8],
+          [width * 0.82, height * 0.65],
+          [width * 0.5, height * 0.5],
+        ];
+        ctx.lineWidth = 1;
+        points.forEach((point, index) => {
+          points.slice(index + 1).forEach((next) => {
+            const d = Math.hypot(point[0] - next[0], point[1] - next[1]);
+            if (d < width * 0.45) {
+              ctx.strokeStyle = "rgba(0,122,255,0.11)";
+              ctx.beginPath();
+              ctx.moveTo(point[0], point[1]);
+              ctx.lineTo(next[0], next[1]);
+              ctx.stroke();
+            }
+          });
+        });
+        points.forEach(([x, y], index) => {
+          const radius = index === 6 ? 82 : 36;
+          const gradient = ctx.createRadialGradient(x, y, 2, x, y, radius);
+          gradient.addColorStop(0, index === 6 ? "rgba(0,122,255,0.18)" : "rgba(255,255,255,0.42)");
+          gradient.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function redraw() {
+        drawAmbient();
+        drawSpark();
+        drawMap();
+      }
+
+      function addMessage(title, text, ai = true) {
+        const bubble = document.createElement("div");
+        bubble.className = `bubble ${ai ? "ai" : ""}`;
+        bubble.innerHTML = `<strong>${title}</strong><p>${text}</p>`;
+        chat.append(bubble);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function runPrompt(prompt) {
+        if (!prompt.trim()) return;
+        addMessage("你", prompt, false);
+        const response = prompt.includes("周报")
+          ? "已生成周报骨架：完成率、部门风险、课程体验、证书续期和下周行动清单均已整理。"
+          : prompt.includes("复训") || prompt.includes("证书")
+            ? "已筛出证书到期人员，并建议创建 20 分钟复训微课、自动补考窗口和负责人追踪任务。"
+            : prompt.includes("优化") || prompt.includes("训练营")
+              ? "建议把长直播拆为 4 个微课卡片，加入场景测评，并在课后 12 小时自动触达未完成员工。"
+              : "已结合组织学习态势生成行动方案，可继续一键发送提醒、创建计划或导出报告。";
+        setTimeout(() => addMessage("Lumina 建议", response, true), 260);
+        assistantInput.value = "";
+      }
+
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        login.classList.add("hidden");
+        lumina.classList.add("active");
+        setTimeout(() => {
+          redraw();
+          showToast("已生成空间化学习中枢");
+        }, 80);
+      });
+
+      document.addEventListener("click", (event) => {
+        const toastButton = event.target.closest("[data-toast]");
+        if (toastButton) showToast(toastButton.dataset.toast);
+
+        const promptButton = event.target.closest("[data-prompt]");
+        if (promptButton) runPrompt(promptButton.dataset.prompt);
+
+        const dept = event.target.closest(".dept-card");
+        if (dept) {
+          document.querySelectorAll(".dept-card").forEach((item) => item.classList.remove("active"));
+          dept.classList.add("active");
+          coreScore.textContent = dept.dataset.score;
+          healthValue.textContent = dept.dataset.score;
+          coreLabel.textContent = `${dept.dataset.dept}健康度`;
+          summary.textContent = `${dept.dataset.dept}当前风险等级为${dept.dataset.risk}，Lumina 已重新计算课程、考试和证书状态。`;
+          showToast(`已聚焦 ${dept.dataset.dept}`);
+        }
+      });
+
+      document.querySelector("#modeSwitch").addEventListener("click", (event) => {
+        const segment = event.target.closest("[data-mode]");
+        if (!segment) return;
+        document.querySelectorAll(".segment").forEach((item) => item.classList.remove("active"));
+        segment.classList.add("active");
+        const copy = {
+          pulse: "Lumina 正在以课程、部门、考试、证书和学习行为构建实时状态。",
+          risk: "风险视图会突出低完成率、证书到期、缺席率和低评分课程。",
+          journey: "路径视图把岗位、课程、直播、考试和证书串成连续学习旅程。",
+          auto: "自动化视图显示可由系统代办的提醒、分配、补考和报告动作。",
+        };
+        summary.textContent = copy[segment.dataset.mode];
+        showToast(`已切换到${segment.textContent}视图`);
+      });
+
+      document.querySelector("#dock").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-view]");
+        if (!button) return;
+        document.querySelectorAll(".dock-button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        showToast(`已进入${button.textContent.trim()}空间`);
+      });
+
+      document.querySelector("#sendPrompt").addEventListener("click", () => runPrompt(assistantInput.value));
+      assistantInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") runPrompt(assistantInput.value);
+      });
+      document.querySelector("#globalCommand").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          runPrompt(event.currentTarget.value || "今天最需要我处理什么？");
+          event.currentTarget.value = "";
+        }
+      });
+      document.querySelector("#generateReport").addEventListener("click", () => runPrompt("生成本周培训运营周报"));
+      document.querySelector("#autoPilot").addEventListener("click", () => {
+        showToast("自动巡检已启动");
+        addMessage("自动巡检启动", "我会持续监测延期、证书到期、缺席异常和低评分课程，并把可自动处理的事项推入今日行动。");
+      });
+      document.querySelector("#openMatrix").addEventListener("click", () => matrixDrawer.classList.add("active"));
+      document.querySelector("#closeMatrix").addEventListener("click", () => matrixDrawer.classList.remove("active"));
+
+      window.addEventListener("resize", redraw);
+      lucide.createIcons({ attrs: { width: 18, height: 18, strokeWidth: 1.9 } });
+      redraw();
+    </script>
+  </body>
+</html>
